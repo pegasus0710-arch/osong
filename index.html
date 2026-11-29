@@ -800,6 +800,16 @@ footer{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 .prow2 .rnote svg,.pd-note svg{flex:none;width:14px;height:14px;margin-top:1px}
 .pd-note{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:12px;background:#f6eacf;color:#6b450c;font-size:13.5px;line-height:1.5;font-weight:600;word-break:keep-all}
 .pd-note svg{width:16px;height:16px}
+/* 단배관 강조 */
+.ac-pipe{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:#0b3d4a;color:#fff}
+.ac-pipe .pi{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.ac-pipe .pi svg{width:24px;height:24px}
+.ac-pipe .pt{min-width:0;display:grid;gap:2px}
+.ac-pipe b{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.ac-pipe b em{font-style:normal;color:#ffd166}
+.ac-pipe small{font-size:12.5px;line-height:1.45;color:#cfe3e6;word-break:keep-all}
+.ac-comp span.pipe{background:#0b3d4a!important;color:#fff!important}
+.pd-pipe{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 11px;border-radius:10px;background:#0b3d4a;color:#fff;font-size:13px;font-weight:800}
 @media print{
   body.op-open{background:#fff!important;padding:0!important}
   body.op-open>*:not(#op){display:none!important}
@@ -946,7 +956,7 @@ function acCard(p, all){
   return `<article class="card ac-card ${a.line==="인피니트"?"inf":""}" data-id="${esc(p.id)}" tabindex="0">
     <div class="acph">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">`:iconSvg(p.cat)}<span class="ac-rooms">${a.rooms}<small>실</small></span><span class="rbdg rt"><i class="${a.line==="인피니트"?"sb":"k"}">${a.line==="인피니트"?"INFINITE":"WINDFREE"}</i>${a.rooms>=5||a.full?'<i class="r">전실</i>':""}</span></div>
     <div class="acbd">
-      <div class="ac-comp"><span class="o">실외기 ${esc(a.out)}</span>${(a.ins||[]).map(x=>`<span>${esc(String(x).replace(/평형?$/,""))}평</span>`).join("")}</div>
+      <div class="ac-comp"><span class="pipe">단배관</span><span class="o">실외기 ${esc(a.out)}</span>${(a.ins||[]).map(x=>`<span>${esc(String(x).replace(/평형?$/,""))}평</span>`).join("")}</div>
       <div class="acl"><span>${hasPt(p)?"공동구매 혜택가":"SET 공동구매가"}</span><b>${isNum(p.price)?won(p.price):"추후 안내"}</b></div>
       ${hasPt(p)?`<div class="acl pt"><span>추가 포인트</span><b>+${Number(p.point).toLocaleString()}P</b></div>`:""}
       ${f!=null?`<div class="acfin"><span>최종 혜택가<small>포인트 적용 시</small></span><b>${won(f)}</b></div>`:""}
@@ -970,6 +980,7 @@ function renderAC(list){
   const cell=(r,l)=>{ const p=list.find(x=>x.ac.size===ACF.size&&x.ac.rooms===r&&x.ac.line===l); return p?`<td class="v ${l==="인피니트"?"inf":""} ${l===ACF.line?"on":""}" data-id="${esc(p.id)}">${isNum(p.price)?Number(p.price).toLocaleString():"미정"}${finalOf(p)!=null?`<small class="fin">최종 ${finalOf(p).toLocaleString()}</small>`:""}</td>`:`<td class="${l==="인피니트"?"inf":""}">-</td>`; };
   const comp=r=>{ const p=list.find(x=>x.ac.size===ACF.size&&x.ac.rooms===r); return p?`${esc(p.ac.out)} · ${(p.ac.ins||[]).map(x=>x.replace("평형","")).join("+")}평`:""; };
   return `<div class="acw">
+    <div class="ac-pipe"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><path d="M10 7.5h4a3 3 0 013 3V20"/><path d="M17 13h4M17 17h4"/></svg></span><span class="pt"><b>전 모델 <em>단배관</em> 시스템</b><small>실외기 1대에 메인 배관 1조로 모든 실내기를 연결합니다</small></span></div>
     <div class="ac-pick">
       <div class="ac-q"><b>평형</b></div>
       <div class="ac-seg">${sizes.map(z=>`<button data-acs="${esc(z)}" class="${z===ACF.size?"on":""}"><b>${esc(z)}</b><small>${AC_SIZE_HINT(z).replace("전용 ","").replace(/^[^·]*·\s*/,"")}</small></button>`).join("")}</div>
@@ -979,7 +990,7 @@ function renderAC(list){
     <div class="ac-carw"><div class="ac-car">${sel.map(p=>acCard(p,list)).join("")}</div>
       ${sel.length>1?`<div class="ac-dots">${sel.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}</div>
     <details class="ac-tw"><summary>일반 · 인피니트 가격 한눈에 비교</summary><div class="ac-th">${esc(ACF.size)} <small>${list.some(hasPt)?"공동구매 혜택가 / 포인트 적용 최종가 · 원":"SET 공동구매가 · 원"}</small></div>
-      <div class="ac-tsc"><table class="ac-t"><thead><tr><th>구성</th><th class="cmp">실외기 · 실내기</th>${lines.map(l=>`<th class="${l==="인피니트"?"inf":""} ${l===ACF.line?"on":""}">무풍 ${esc(l)}</th>`).join("")}</tr></thead>
+      <div class="ac-tsc"><table class="ac-t"><thead><tr><th>구성</th><th class="cmp">실외기 · 실내기 (전 모델 단배관)</th>${lines.map(l=>`<th class="${l==="인피니트"?"inf":""} ${l===ACF.line?"on":""}">무풍 ${esc(l)}</th>`).join("")}</tr></thead>
       <tbody>${rooms.map(r=>`<tr><td class="r">${r}실${r===5?" <em>전실</em>":""}</td><td class="cmp">${comp(r)}</td>${lines.map(l=>cell(r,l)).join("")}</tr>`).join("")}</tbody></table></div>
     </details>
     ${list.some(hasPt)?`<p class="ac-pt"><b>포인트 안내</b>${esc(ptNote())}</p>`:""}
@@ -1230,6 +1241,7 @@ async function openDetail(id, push=true){
           <div class="model">${esc(p.model)}</div>
           <div class="name">${esc(p.name)}</div>
           ${doorTag(p,"in-pd")}
+          ${p.cat==="시스템에어컨"?`<div class="pd-pipe">단배관 시스템 · 실외기 1대 메인 배관 1조</div>`:""}
           <ul class="specs">${(p.specs||[]).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
           ${p.note?`<div class="pd-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.01"/></svg><span>${esc(p.note)}</span></div>`:""}
           ${priceBlock(p)}${optRow(p)}
